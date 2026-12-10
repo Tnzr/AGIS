@@ -2,13 +2,13 @@
 
 **Internal status:** draft for Bryan's review; not sent.
 
-**Subject:** Re: AGIS feasibility around Goma — scale, cost, adaptation, and training
+**Subject:** Re: AGIS feasibility around Goma: scale, cost, adaptation, and training
 
 Dear Elie,
 
 Thank you for the thoughtful questions. We see ACV as a potential co-design partner, not a sales target, so I want to answer directly and avoid overstating what AGIS has already proven.
 
-**Scale and cost.** AGIS is an open-source greenhouse monitoring and irrigation controller intended as a retrofit for existing protected growing structures. The public demo at [agis.pioneerinnovations.org](https://agis.pioneerinnovations.org) uses a 100 m² reference greenhouse, so 100–500 m² is a reasonable range to co-design around, but we have **not yet validated AGIS in the field at those sizes**. The demo is a planning model, not a deployment result.
+**Scale and cost.** AGIS is an open-source greenhouse monitoring and irrigation controller intended as a retrofit for existing protected growing structures. The public demo at [agis.pioneerinnovations.org](https://agis.pioneerinnovations.org) uses a 100 m² reference greenhouse, so 100 to 500 m² is a reasonable range to co-design around, but we have **not yet validated AGIS in the field at those sizes**. The demo is a planning model, not a deployment result.
 
 The historical parts list distinguishes the controller from the greenhouse structure: about **$173.87 for a minimal controller parts set** and **$404.85 for a complete parts set** including higher-end compute/camera components. Those are historical US parts totals, **not current supplier quotes, DRC landed cost, installation labor, spares, or the cost of the greenhouse structure itself**. I would not want to give you a false per-unit number. The credible next step is to build a local bill of materials with ACV: what can be sourced around Goma, what must be imported, what local technicians can repair, and what the full installed cost becomes.
 

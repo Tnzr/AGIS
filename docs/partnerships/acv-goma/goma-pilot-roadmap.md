@@ -4,14 +4,14 @@
 
 ## Purpose
 
-Define a feasible first pilot for one smallholder or community greenhouse in the 100–500 m² range around Goma, with Africa Community Village (ACV) as a potential co-design partner. The pilot should test whether AGIS can be locally sourced, installed, operated, maintained, and repaired under real constraints before anyone considers scale.
+Define a feasible first pilot for one smallholder or community greenhouse in the 100 to 500 m² range around Goma, with Africa Community Village (ACV) as a potential co-design partner. The pilot should test whether AGIS can be locally sourced, installed, operated, maintained, and repaired under real constraints before anyone considers scale.
 
 ## Evidence boundary
 
 The following are **not yet validated**:
 
 - AGIS field performance in tropical highland climates or in DRC
-- AGIS suitability at 100–500 m²
+- AGIS suitability at 100 to 500 m²
 - Physical hardware operation of the current firmware
 - Local material availability, durability, or repairability around Goma
 - Current per-unit bill of materials, landed cost, installation cost, or maintenance cost
@@ -61,9 +61,9 @@ Separate from the greenhouse. If ACV already works with health stakeholders, Asc
 
 Approximately **24 weeks / 6 months** after site selection, adjusted for season, security, logistics, funding, and ACV availability. Phases overlap where safe, but no evidence gate should be skipped to protect the timeline.
 
-## Phase 0 — Scoping and co-design
+## Phase 0: Scoping and co-design
 
-**Weeks 1–3**
+**Weeks 1 to 3**
 
 Activities:
 
@@ -93,9 +93,9 @@ Responsibilities:
 - Pioneer: technical scoping, documentation, measurement design.
 - Local technicians/farmers: practicality review and constraints.
 
-## Phase 1 — Local BOM and adaptation design
+## Phase 1: Local BOM and adaptation design
 
-**Weeks 3–6**
+**Weeks 3 to 6**
 
 Activities:
 
@@ -126,9 +126,9 @@ Responsibilities:
 - ACV/local technicians: sourcing, repairability, local installation constraints.
 - ACV: farmer/community feasibility and budget boundary.
 
-## Phase 2 — Bench validation before field installation
+## Phase 2: Bench validation before field installation
 
-**Weeks 5–10**
+**Weeks 5 to 10**
 
 Activities:
 
@@ -159,9 +159,9 @@ Responsibilities:
 - Local technicians: supervised assembly and troubleshooting.
 - ACV: site-relevant operating constraints and training feedback.
 
-## Phase 3 — Pilot installation and commissioning
+## Phase 3: Pilot installation and commissioning
 
-**Weeks 8–16, subject to season and gate closure**
+**Weeks 8 to 16, subject to season and gate closure**
 
 Activities:
 
@@ -194,9 +194,9 @@ Responsibilities:
 - Local technicians: lead installation under supervision.
 - Farmers: operational feedback and practical review.
 
-## Phase 4 — Monitored operation and adaptation
+## Phase 4: Monitored operation and adaptation
 
-**Weeks 12–24**
+**Weeks 12 to 24**
 
 Activities:
 
@@ -227,9 +227,9 @@ Responsibilities:
 - Pioneer: analysis support and open-source documentation updates.
 - Farmers: practical operation and feedback.
 
-## Phase 5 — Evaluation, handover, and scale decision
+## Phase 5: Evaluation, handover, and scale decision
 
-**Weeks 20–24**
+**Weeks 20 to 24**
 
 Activities:
 
@@ -252,7 +252,7 @@ Evidence gate:
 - Safety, data, privacy, and governance issues are closed.
 - No scale decision occurs without explicit ACV agreement.
 
-## Optional Track B gates — Nodalba MeshNet
+## Optional Track B gates: Nodalba MeshNet
 
 Scope:
 
@@ -272,7 +272,7 @@ Non-negotiable boundary:
 - The AGIS pilot must run with local control and local/offline logging even if MeshNet is unavailable.
 - No RF range, certification, production hardware, or operational mesh claim is made.
 
-## Optional Track C gates — Asculto stakeholder exploration
+## Optional Track C gates: Asculto stakeholder exploration
 
 Scope:
 
