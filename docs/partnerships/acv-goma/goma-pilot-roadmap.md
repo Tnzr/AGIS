@@ -6,6 +6,17 @@
 
 Define a feasible first pilot for one smallholder or community greenhouse in the 100 to 500 m² range around Goma, with Africa Community Village (ACV) as a potential co-design partner. The pilot should test whether AGIS can be locally sourced, installed, operated, maintained, and repaired under real constraints before anyone considers scale.
 
+## Positioning and funding path
+
+AGIS is in development, not a finished or investor-ready product. The intended sequence is:
+
+1. Understand stakeholder needs and local operating constraints.
+2. Co-design and run careful pilot testing with a host organization.
+3. Publish honest evidence, including negative results and unresolved risks.
+4. Use validated evidence for investor, grant, and institutional fundraising.
+
+Bryan has been in contact with UNDP and UNESCO while building toward scalable, tangible impact. Those conversations do not imply endorsement, partnership, funding, or procurement. They should not be used as evidence of validation.
+
 ## Evidence boundary
 
 The following are **not yet validated**:
