@@ -99,6 +99,11 @@ public:
             return {};
         }
 
+        timeval timeout{};
+        timeout.tv_sec = 5;
+        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+        setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
+
         std::ostringstream wire;
         wire << method << " " << path << " HTTP/1.1\r\n"
              << "Host: " << host << "\r\n"
