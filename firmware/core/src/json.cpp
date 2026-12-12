@@ -60,9 +60,23 @@ struct Out {
     }
 
     void appendNumber(double value) {
-        char number[32];
-        snprintf(number, sizeof(number), "%.6g", value);
-        append(number);
+        // avr-libc printf implementations commonly omit floating-point conversion,
+        // so format a fixed three-decimal JSON number without snprintf float support.
+        if (!isfinite(value) || value > 900000000000.0 || value < -900000000000.0) {
+            append('0');
+            return;
+        }
+        if (value < 0.0) {
+            append('-');
+            value = -value;
+        }
+        const uint64_t scaled = static_cast<uint64_t>(value * 1000.0 + 0.5);
+        appendUnsigned(scaled / 1000);
+        append('.');
+        const uint64_t fraction = scaled % 1000;
+        if (fraction < 100) append('0');
+        if (fraction < 10) append('0');
+        appendUnsigned(fraction);
     }
 
     void appendNumberOrNull(double value, bool valid) {
@@ -74,9 +88,19 @@ struct Out {
     }
 
     void appendUnsigned(uint64_t value) {
-        char number[24];
-        snprintf(number, sizeof(number), "%llu", static_cast<unsigned long long>(value));
-        append(number);
+        char digits[20];
+        size_t count = 0;
+        if (value == 0) {
+            append('0');
+            return;
+        }
+        while (value > 0 && count < sizeof(digits)) {
+            digits[count++] = static_cast<char>('0' + (value % 10));
+            value /= 10;
+        }
+        while (count > 0) {
+            append(digits[--count]);
+        }
     }
 };
 
