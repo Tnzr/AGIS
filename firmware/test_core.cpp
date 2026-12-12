@@ -2,6 +2,7 @@
 #include <cmath>
 #include <iostream>
 #include <cstring>
+#include <cstdint>
 
 #include "agis/controller.hpp"
 #include "agis/json.hpp"
