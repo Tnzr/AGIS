@@ -44,7 +44,12 @@ ActuatorCommand GreenhouseController::calculateAuto(const SensorSample &sample, 
 
 Telemetry GreenhouseController::step(ICommandTransport &transport) {
     const uint64_t now = clock_.millis();
-    const double elapsed_seconds = first_step_ ? 1.0 : static_cast<double>(now - last_step_ms_) / 1000.0;
+    double elapsed_seconds = 0.0;
+    if (first_step_) {
+        elapsed_seconds = 1.0;
+    } else if (now >= last_step_ms_) {
+        elapsed_seconds = static_cast<double>(now - last_step_ms_) / 1000.0;
+    }
     first_step_ = false;
     last_step_ms_ = now;
 

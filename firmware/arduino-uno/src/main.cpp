@@ -21,7 +21,18 @@ void flowPulse() {
 
 class UnoClock final : public agis::IClock {
 public:
-    uint64_t millis() override { return ::millis(); }
+    uint64_t millis() override {
+        const uint32_t current = ::millis();
+        if (current < last_ms_) {
+            ++rollovers_;
+        }
+        last_ms_ = current;
+        return (static_cast<uint64_t>(rollovers_) << 32) | current;
+    }
+
+private:
+    uint32_t last_ms_ = 0;
+    uint32_t rollovers_ = 0;
 };
 
 class UnoSensors final : public agis::ISensorInput {
