@@ -61,6 +61,7 @@ Telemetry GreenhouseController::step(ICommandTransport &transport) {
 
     state_.last_output = output;
     state_.actuator_output_valid = actuators_.write(output);
+    transport.commandApplied(state_);
 
     Telemetry telemetry;
     telemetry.node_id = node_id_;

@@ -228,10 +228,17 @@ public:
             changed = true;
         }
         if (changed && extractNumber(response.body, "command_id", number)) {
-            const auto command_id = static_cast<long long>(number);
-            HttpConnection::request(host_, port_, "POST", "/api/v1/commands/" + std::to_string(command_id) + "/ack", "{}", bearer_token_);
+            pending_command_id_ = static_cast<long long>(number);
         }
         return changed;
+    }
+
+    void commandApplied(const agis::ControlState &) override {
+        if (pending_command_id_ < 0) {
+            return;
+        }
+        HttpConnection::request(host_, port_, "POST", "/api/v1/commands/" + std::to_string(pending_command_id_) + "/ack", "{}", bearer_token_);
+        pending_command_id_ = -1;
     }
 
 private:
@@ -239,6 +246,7 @@ private:
     std::string port_;
     std::string node_id_;
     std::string bearer_token_;
+    long long pending_command_id_ = -1;
 };
 
 struct EdgeUrl {

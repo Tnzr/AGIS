@@ -29,6 +29,7 @@ public:
     virtual ~ICommandTransport() = default;
     virtual bool publishTelemetry(const Telemetry &telemetry) = 0;
     virtual bool fetchCommand(ControlState &state) = 0;
+    virtual void commandApplied(const ControlState &) {}
 };
 
 class NullCommandTransport final : public ICommandTransport {

@@ -183,20 +183,29 @@ public:
             changed = true;
         }
         if (changed && doc["command_id"].is<int>()) {
-            HTTPClient ack_http;
-            ack_http.begin(base_url_ + "/api/v1/commands/" + String(doc["command_id"].as<int>()) + "/ack");
-            ack_http.addHeader("Content-Type", "application/json");
-            if (strlen(EDGE_TOKEN) > 0) {
-                ack_http.addHeader("Authorization", String("Bearer ") + EDGE_TOKEN);
-            }
-            ack_http.POST("{}");
-            ack_http.end();
+            pending_command_id_ = doc["command_id"].as<int>();
         }
         return changed;
     }
 
+    void commandApplied(const agis::ControlState &) override {
+        if (pending_command_id_ < 0) {
+            return;
+        }
+        HTTPClient ack_http;
+        ack_http.begin(base_url_ + "/api/v1/commands/" + String(pending_command_id_) + "/ack");
+        ack_http.addHeader("Content-Type", "application/json");
+        if (strlen(EDGE_TOKEN) > 0) {
+            ack_http.addHeader("Authorization", String("Bearer ") + EDGE_TOKEN);
+        }
+        ack_http.POST("{}");
+        ack_http.end();
+        pending_command_id_ = -1;
+    }
+
 private:
     String base_url_;
+    int pending_command_id_ = -1;
 };
 
 ArduinoClock clock_impl;
