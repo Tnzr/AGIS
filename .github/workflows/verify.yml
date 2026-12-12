@@ -1,0 +1,33 @@
+name: verify
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  firmware-and-edge-hub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and test portable firmware core
+        run: make -C firmware clean test
+
+      - name: Build ESP32 reference firmware
+        working-directory: firmware/esp32
+        run: |
+          python3 -m pip install --user platformio
+          python3 -m platformio run
+
+      - name: Build Arduino Uno reference firmware
+        working-directory: firmware/arduino-uno
+        run: |
+          python3 -m pip install --user platformio
+          python3 -m platformio run
+
+      - name: Test edge hub API
+        run: python3 edge-hub/tests/test_edge_hub.py
+
+      - name: Build edge hub Docker image
+        run: docker compose -f edge-hub/docker-compose.yml build

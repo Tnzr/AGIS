@@ -2,6 +2,30 @@
 
 Open Source Autonomous Greenhouse Integrated System
 
+AGIS is an open, modular greenhouse automation framework for local food resilience, community empowerment, and practical education. Its long-term vision is hardware-agnostic sensing, control, and local intelligence that communities can inspect, repair, adapt, and own. Future data products — including regional crop suitability and localized supply/demand intelligence — depend on real pilot adoption, consent, data governance, and validation; they are not implemented products today.
+
+## Current prototype track
+
+This repository now includes a portable firmware core and local Docker/Linux edge hub:
+
+- `firmware/core/` — hardware-agnostic C++ control core with sensor, actuator, clock, and transport interfaces.
+- `firmware/host/` — deterministic Linux host simulation used for verification without hardware.
+- `firmware/esp32/` — ESP32/PlatformIO reference adaptation; cross-compiled but not physical-hardware verified in this iteration.
+- `firmware/arduino-uno/` — networkless Arduino Uno bench-node adaptation; cross-compiled with constrained memory headroom.
+- `edge-hub/` — Docker/Linux local telemetry, SQLite persistence, command queue, and minimal operations dashboard.
+- `docs/architecture/firmware-edge-hub.md` — architecture, schemas, command lifecycle, failure behavior, and verification matrix.
+- `docs/hardware/prototype-reference.md` and `hardware/prototype-reference.yaml` — electronics prototype reference and safety checklist.
+
+Quick host verification:
+
+```sh
+make -C firmware test
+python3 edge-hub/tests/test_edge_hub.py
+docker compose up --build -d
+```
+
+Current verification is limited to host compilation, unit/API tests, deterministic simulation, ESP32/Arduino Uno cross-compilation, Docker image build, and local HTTP integration. No physical electronics, greenhouse field operation, production readiness, agronomic performance, or farmer-installable product is claimed yet.
+
 [!["Buy Me A Coffee"](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/bryangarcip)
 
 
@@ -38,4 +62,4 @@ I have very little to no resources. Normally a company would simply pay a second
 
 ## License
 
-Software (AGIS/, AGIS_App/, AGIS_WebServer/, AlgoTestBed/) is MIT licensed — see LICENSE. Hardware design files (schematics, PCB layouts, including the GreenPrints PCB and schematic images) are licensed under CERN-OHL-P-2.0 — see LICENSE-HARDWARE.
+Software (AGIS/, AGIS_App/, AGIS_WebServer/, AlgoTestBed/, firmware/, edge-hub/) and documentation are MIT licensed — see LICENSE. Hardware design files (schematics, PCB layouts, including the GreenPrints PCB and schematic images) are licensed under CERN-OHL-P-2.0 — see LICENSE-HARDWARE.
