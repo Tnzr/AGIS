@@ -280,7 +280,7 @@ EdgeUrl parseEdgeUrl(std::string url) {
 }
 
 void usage(const char *program) {
-    std::cerr << "Usage: " << program << " [--node-id NAME] [--iterations N] [--interval-ms MS] [--edge http://host:port] [--edge-token TOKEN]\n";
+    std::cerr << "Usage: " << program << " [--node-id NAME] [--iterations N] [--interval-ms MS] [--edge http://host:port]\n";
 }
 
 }  // namespace
@@ -306,7 +306,6 @@ int main(int argc, char **argv) {
         else if (arg == "--iterations") iterations = std::stoi(next("iterations"));
         else if (arg == "--interval-ms") interval_ms = std::stoull(next("interval-ms"));
         else if (arg == "--edge") edge_url = next("edge");
-        else if (arg == "--edge-token") edge_token = next("edge-token");
         else if (arg == "--help") { usage(argv[0]); return 0; }
         else { usage(argv[0]); return 2; }
     }
@@ -318,11 +317,9 @@ int main(int argc, char **argv) {
 
     std::unique_ptr<agis::ICommandTransport> owned_transport;
     agis::ICommandTransport *transport = nullptr;
-    if (edge_token.empty()) {
-        const char *env_token = std::getenv("AGIS_EDGE_TOKEN");
-        if (env_token) {
-            edge_token = env_token;
-        }
+    const char *env_token = std::getenv("AGIS_EDGE_TOKEN");
+    if (env_token) {
+        edge_token = env_token;
     }
 
     if (!edge_url.empty()) {
