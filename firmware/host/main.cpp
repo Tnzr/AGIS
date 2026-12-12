@@ -322,6 +322,11 @@ int main(int argc, char **argv) {
         edge_token = env_token;
     }
 
+    if (!edge_url.empty() && edge_token.empty()) {
+        std::cerr << "AGIS_EDGE_TOKEN is required when --edge is used\n";
+        return 2;
+    }
+
     if (!edge_url.empty()) {
         const auto edge = parseEdgeUrl(edge_url);
         owned_transport = std::make_unique<HttpEdgeTransport>(edge.host, edge.port, node_id, edge_token);
