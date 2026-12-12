@@ -33,7 +33,7 @@ constexpr uint8_t kFanSupplyPin = 27;
 constexpr uint8_t kDhtPin = 4;
 constexpr uint8_t kWaterFlowPin = 18;
 constexpr uint8_t kPumpChannel = 0;
-constexpr uint8_t kFanChannel = 1;
+constexpr uint8_t kFanChannel = 2;
 constexpr unsigned long kSampleIntervalMs = 5000;
 constexpr float kPulsesPerLitre = 450.0f;
 
