@@ -23,7 +23,7 @@ private:
     ControlState state_;
     const char *node_id_ = "agis-node";
     const char *role_ = "sensor_actuator_node";
-    Pid pump_pid_{0.25, 0.04, 0.0, 0.0, 1.0};
+    Pid pump_pid_{0.25, 0.01, 0.0, 0.0, 1.0};
     Pid temperature_fan_pid_{0.08, 0.0, 0.0, 0.0, 1.0};
     Pid humidity_fan_pid_{0.05, 0.0, 0.0, 0.0, 1.0};
     uint64_t last_step_ms_ = 0;

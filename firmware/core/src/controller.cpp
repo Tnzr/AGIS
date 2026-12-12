@@ -20,7 +20,7 @@ ActuatorCommand GreenhouseController::calculateAuto(const SensorSample &sample, 
     ActuatorCommand output;
 
     if (sample.flow_valid && state_.config.target_flow_lpm > 0.0) {
-        output.pump_duty = clamp01(pump_pid_.step(sample.flow_lpm / state_.config.target_flow_lpm, 1.0, elapsed_seconds));
+        output.pump_duty = clamp01(pump_pid_.step(sample.flow_lpm, state_.config.target_flow_lpm, elapsed_seconds));
     } else {
         pump_pid_.reset();
     }
