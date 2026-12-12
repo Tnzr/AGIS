@@ -40,14 +40,23 @@
       <pre id="command-result"></pre>
     </form>
     <section>
+      <h2>Hub access</h2>
+      <label>Bearer token <input id="hub-token" type="password" autocomplete="off"></label>
+      <button id="save-token" type="button">Save token</button>
+      <div class="muted">Stored only in this browser’s localStorage.</div>
+    </section>
+    <section>
       <h2>Service</h2>
       <pre id="status">loading…</pre>
     </section>
   </div>
 </main>
 <script>
-async function api(path, options) {
-  const res = await fetch(path, options);
+async function api(path, options = {}) {
+  const token = localStorage.getItem('agis-edge-token') || '';
+  const headers = Object.assign({}, options.headers || {});
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(path, Object.assign({}, options, { headers }));
   if (res.status === 204) return null;
   const body = await res.json();
   if (!res.ok) throw new Error(body.error || res.statusText);
@@ -85,6 +94,11 @@ async function refresh() {
     tbody.appendChild(tr);
   }
 }
+document.querySelector('#hub-token').value = localStorage.getItem('agis-edge-token') || '';
+document.querySelector('#save-token').addEventListener('click', () => {
+  localStorage.setItem('agis-edge-token', document.querySelector('#hub-token').value.trim());
+  refresh().catch(err => document.querySelector('#status').textContent = err.message);
+});
 document.querySelector('#command-form').addEventListener('submit', async event => {
   event.preventDefault();
   const form = new FormData(event.target);

@@ -74,7 +74,7 @@ class HttpConnection {
 public:
     static HttpResponse request(const std::string &host, const std::string &port,
                                 const std::string &method, const std::string &path,
-                                const std::string &body = "") {
+                                const std::string &body = "", const std::string &bearer_token = "") {
         addrinfo hints{};
         hints.ai_family = AF_UNSPEC;
         hints.ai_socktype = SOCK_STREAM;
@@ -103,8 +103,11 @@ public:
         wire << method << " " << path << " HTTP/1.1\r\n"
              << "Host: " << host << "\r\n"
              << "Connection: close\r\n"
-             << "Content-Type: application/json\r\n"
-             << "Content-Length: " << body.size() << "\r\n\r\n"
+             << "Content-Type: application/json\r\n";
+        if (!bearer_token.empty()) {
+            wire << "Authorization: Bearer " << bearer_token << "\r\n";
+        }
+        wire << "Content-Length: " << body.size() << "\r\n\r\n"
              << body;
         const std::string request_text = wire.str();
         size_t sent = 0;
@@ -180,16 +183,16 @@ bool extractString(const std::string &json, const std::string &key, std::string 
 
 class HttpEdgeTransport final : public agis::ICommandTransport {
 public:
-    HttpEdgeTransport(std::string host, std::string port, std::string node_id)
-        : host_(std::move(host)), port_(std::move(port)), node_id_(std::move(node_id)) {}
+    HttpEdgeTransport(std::string host, std::string port, std::string node_id, std::string bearer_token)
+        : host_(std::move(host)), port_(std::move(port)), node_id_(std::move(node_id)), bearer_token_(std::move(bearer_token)) {}
 
     bool publishTelemetry(const agis::Telemetry &telemetry) override {
-        const auto response = HttpConnection::request(host_, port_, "POST", "/api/v1/telemetry", telemetryJson(telemetry));
+        const auto response = HttpConnection::request(host_, port_, "POST", "/api/v1/telemetry", telemetryJson(telemetry), bearer_token_);
         return response.status >= 200 && response.status < 300;
     }
 
     bool fetchCommand(agis::ControlState &state) override {
-        const auto response = HttpConnection::request(host_, port_, "GET", "/api/v1/commands/pending?node_id=" + node_id_);
+        const auto response = HttpConnection::request(host_, port_, "GET", "/api/v1/commands/pending?node_id=" + node_id_, "", bearer_token_);
         if (response.status != 200 || response.body.empty()) {
             return false;
         }
@@ -226,7 +229,7 @@ public:
         }
         if (changed && extractNumber(response.body, "command_id", number)) {
             const auto command_id = static_cast<long long>(number);
-            HttpConnection::request(host_, port_, "POST", "/api/v1/commands/" + std::to_string(command_id) + "/ack", "{}");
+            HttpConnection::request(host_, port_, "POST", "/api/v1/commands/" + std::to_string(command_id) + "/ack", "{}", bearer_token_);
         }
         return changed;
     }
@@ -235,6 +238,7 @@ private:
     std::string host_;
     std::string port_;
     std::string node_id_;
+    std::string bearer_token_;
 };
 
 struct EdgeUrl {
@@ -263,7 +267,7 @@ EdgeUrl parseEdgeUrl(std::string url) {
 }
 
 void usage(const char *program) {
-    std::cerr << "Usage: " << program << " [--node-id NAME] [--iterations N] [--interval-ms MS] [--edge http://host:port]\n";
+    std::cerr << "Usage: " << program << " [--node-id NAME] [--iterations N] [--interval-ms MS] [--edge http://host:port] [--edge-token TOKEN]\n";
 }
 
 }  // namespace
@@ -273,6 +277,7 @@ int main(int argc, char **argv) {
     int iterations = 120;
     std::uint64_t interval_ms = 5000;
     std::string edge_url;
+    std::string edge_token;
 
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
@@ -288,6 +293,7 @@ int main(int argc, char **argv) {
         else if (arg == "--iterations") iterations = std::stoi(next("iterations"));
         else if (arg == "--interval-ms") interval_ms = std::stoull(next("interval-ms"));
         else if (arg == "--edge") edge_url = next("edge");
+        else if (arg == "--edge-token") edge_token = next("edge-token");
         else if (arg == "--help") { usage(argv[0]); return 0; }
         else { usage(argv[0]); return 2; }
     }
@@ -299,9 +305,16 @@ int main(int argc, char **argv) {
 
     std::unique_ptr<agis::ICommandTransport> owned_transport;
     agis::ICommandTransport *transport = nullptr;
+    if (edge_token.empty()) {
+        const char *env_token = std::getenv("AGIS_EDGE_TOKEN");
+        if (env_token) {
+            edge_token = env_token;
+        }
+    }
+
     if (!edge_url.empty()) {
         const auto edge = parseEdgeUrl(edge_url);
-        owned_transport = std::make_unique<HttpEdgeTransport>(edge.host, edge.port, node_id);
+        owned_transport = std::make_unique<HttpEdgeTransport>(edge.host, edge.port, node_id, edge_token);
         transport = owned_transport.get();
     } else {
         owned_transport = std::make_unique<agis::NullCommandTransport>();

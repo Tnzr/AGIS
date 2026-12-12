@@ -20,7 +20,7 @@ def request(base, method, path, payload=None):
         base + path,
         data=data,
         method=method,
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", "Authorization": "Bearer test-token"},
     )
     try:
         with urllib.request.urlopen(req, timeout=3) as response:
@@ -36,7 +36,7 @@ class EdgeHubApiTest(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.store = Store(os.path.join(cls.tmp.name, "test.db"))
-        cls.server = EdgeHubServer(("127.0.0.1", 0), cls.store)
+        cls.server = EdgeHubServer(("127.0.0.1", 0), cls.store, auth_token="test-token")
         cls.port = cls.server.server_address[1]
         cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
         cls.thread.start()
@@ -81,6 +81,14 @@ class EdgeHubApiTest(unittest.TestCase):
         status, body = request(self.base, "POST", f"/api/v1/commands/{command_id}/ack", {})
         self.assertEqual(status, 200)
         self.assertTrue(body["acked"])
+
+    def test_api_requires_bearer_token(self):
+        req = urllib.request.Request(self.base + "/api/v1/status")
+        try:
+            urllib.request.urlopen(req, timeout=3)
+            self.fail("unauthenticated request unexpectedly succeeded")
+        except urllib.error.HTTPError as exc:
+            self.assertEqual(exc.code, 401)
 
     def test_validation_rejects_bad_payload(self):
         status, body = request(self.base, "POST", "/api/v1/telemetry", {"schema": "wrong"})

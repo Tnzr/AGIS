@@ -14,7 +14,7 @@ Status: implementation reference for the current prototype track. Verified only 
 
 - No custom Linux distribution image yet. The current deliverable is a Docker/Linux service that can later be embedded in an image.
 - No public commodity-market or crop-profitability implementation. That remains a future data product contingent on real adoption, consent, governance, regional data quality, and validation.
-- No production security boundary. The hub is LAN-only until authentication, TLS, and deployment hardening are added.
+- No production security boundary. The hub now requires a shared bearer token, but remains LAN-only until per-node credentials, TLS, and deployment hardening are added.
 - No claim of farmer-installable hardware, validated agronomic control, or field operation.
 
 ## System roles
@@ -141,10 +141,10 @@ The reference host and ESP32 transports acknowledge commands after applying them
 
 ## Security and deployment path
 
-The current hub binds to a LAN interface without authentication. That is acceptable only for controlled bench networks. Before a pilot:
+The current hub binds to a LAN interface and requires a shared bearer token. That is acceptable only for controlled bench networks. Before a pilot:
 
 1. Require a reverse proxy with TLS and authentication, or a VPN-only deployment.
-2. Add per-node credentials or tokens.
+2. Replace the shared bearer token with per-node credentials and operator identity.
 3. Persist command audit metadata (issuer, reason, expiry).
 4. Add schema versioning tests and migration discipline.
 5. Add offline buffering and idempotency keys to firmware transport.

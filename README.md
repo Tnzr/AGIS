@@ -21,7 +21,7 @@ Quick host verification:
 ```sh
 make -C firmware test
 python3 edge-hub/tests/test_edge_hub.py
-docker compose up --build -d
+EDGE_HUB_TOKEN=dev-only-change-me docker compose up --build -d
 ```
 
 Current verification is limited to host compilation, unit/API tests, deterministic simulation, ESP32/Arduino Uno cross-compilation, Docker image build, and local HTTP integration. No physical electronics, greenhouse field operation, production readiness, agronomic performance, or farmer-installable product is claimed yet.

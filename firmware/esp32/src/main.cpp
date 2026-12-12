@@ -21,6 +21,9 @@
 #ifndef NODE_ID
 #define NODE_ID "esp32-node-01"
 #endif
+#ifndef EDGE_TOKEN
+#define EDGE_TOKEN ""
+#endif
 
 namespace {
 
@@ -121,6 +124,9 @@ public:
         HTTPClient http;
         http.begin(base_url_ + "/api/v1/telemetry");
         http.addHeader("Content-Type", "application/json");
+        if (strlen(EDGE_TOKEN) > 0) {
+            http.addHeader("Authorization", String("Bearer ") + EDGE_TOKEN);
+        }
         const auto body = telemetryJson(telemetry);
         const int status = http.POST(body);
         http.end();
@@ -133,6 +139,9 @@ public:
         }
         HTTPClient http;
         http.begin(base_url_ + "/api/v1/commands/pending?node_id=" + NODE_ID);
+        if (strlen(EDGE_TOKEN) > 0) {
+            http.addHeader("Authorization", String("Bearer ") + EDGE_TOKEN);
+        }
         const int status = http.GET();
         if (status != 200) {
             http.end();
@@ -177,6 +186,9 @@ public:
             HTTPClient ack_http;
             ack_http.begin(base_url_ + "/api/v1/commands/" + String(doc["command_id"].as<int>()) + "/ack");
             ack_http.addHeader("Content-Type", "application/json");
+            if (strlen(EDGE_TOKEN) > 0) {
+                ack_http.addHeader("Authorization", String("Bearer ") + EDGE_TOKEN);
+            }
             ack_http.POST("{}");
             ack_http.end();
         }

@@ -30,4 +30,6 @@ jobs:
         run: python3 edge-hub/tests/test_edge_hub.py
 
       - name: Build edge hub Docker image
+        env:
+          EDGE_HUB_TOKEN: ci-test-token
         run: docker compose -f edge-hub/docker-compose.yml build

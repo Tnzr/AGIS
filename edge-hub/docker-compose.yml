@@ -7,6 +7,7 @@ services:
       - "8080:8080"
     environment:
       EDGE_HUB_DB: /data/agis-edge.db
+      EDGE_HUB_TOKEN: ${EDGE_HUB_TOKEN:?Set EDGE_HUB_TOKEN to a long random bearer token}
     volumes:
       - edge-hub-data:/data
     healthcheck:

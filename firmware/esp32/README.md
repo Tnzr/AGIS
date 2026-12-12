@@ -13,6 +13,7 @@ build_flags =
     -DWIFI_SSID=\"your-network\"
     -DWIFI_PASSWORD=\"your-password\"
     -DEDGE_HOST=\"http://192.168.1.10:8080\"
+    -DEDGE_TOKEN=\"your-edge-hub-token\"
     -DNODE_ID=\"greenhouse-a-esp32\"
 ```
 

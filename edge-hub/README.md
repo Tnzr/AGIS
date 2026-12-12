@@ -13,12 +13,14 @@ It provides:
 ## Run with Docker
 
 ```sh
+export EDGE_HUB_TOKEN="$(openssl rand -hex 24)"
 docker compose -f edge-hub/docker-compose.yml up --build -d
 ```
 
 or from the repository root:
 
 ```sh
+export EDGE_HUB_TOKEN="$(openssl rand -hex 24)"
 docker compose up --build -d
 ```
 
@@ -27,6 +29,7 @@ Open `http://localhost:8080` on the hub machine, or `http://<hub-lan-ip>:8080` f
 ## Run without Docker
 
 ```sh
+export EDGE_HUB_TOKEN="$(openssl rand -hex 24)"
 python3 edge-hub/edge_hub.py
 ```
 
@@ -37,6 +40,8 @@ Environment variables:
 | `EDGE_HUB_HOST` | `0.0.0.0` | Bind address |
 | `EDGE_HUB_PORT` | `8080` | HTTP port |
 | `EDGE_HUB_DB` | `./agis-edge.db` locally, `/data/agis-edge.db` in Docker | SQLite database |
+| `EDGE_HUB_TOKEN` | required | Shared bearer token required for `/api/*` access |
+| `EDGE_HUB_ALLOW_ORIGIN` | unset | Optional single browser origin for cross-origin dashboards; unset means no cross-origin API access |
 
 ## API
 
@@ -76,7 +81,7 @@ Nodes poll `GET /api/v1/commands/pending?node_id=greenhouse-a`. A pending comman
 
 ## Deployment boundary and hardening
 
-This is a LAN service prototype. It has no authentication yet, so do not expose it directly to the public internet. For production pilots, put it behind a VPN, reverse proxy authentication, or a site-to-site network and add TLS. Actuator control should retain local firmware limits and a hardware-independent physical emergency stop.
+This is a LAN service prototype with a shared bearer token, not a production multi-user security boundary. Do not expose it directly to the public internet. For production pilots, put it behind a VPN or reverse proxy with TLS, replace the shared token with per-node/per-operator credentials, and audit command issuance. Actuator control should retain local firmware limits and a hardware-independent physical emergency stop.
 
 ## Verification status
 

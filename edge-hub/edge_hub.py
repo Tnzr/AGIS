@@ -187,6 +187,12 @@ class Store:
 class EdgeHubHandler(BaseHTTPRequestHandler):
     server_version = "AGISEdgeHub/0.1"
 
+    def authorized(self) -> bool:
+        token = self.server.auth_token  # type: ignore[attr-defined]
+        if not token:
+            return True
+        return self.headers.get("Authorization") == f"Bearer {token}"
+
     @property
     def store(self) -> Store:
         return self.server.store  # type: ignore[attr-defined]
@@ -199,9 +205,11 @@ class EdgeHubHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.send_header("Access-Control-Allow-Methods", "GET,POST,OPTIONS")
+        allow_origin = self.server.allow_origin  # type: ignore[attr-defined]
+        if allow_origin:
+            self.send_header("Access-Control-Allow-Origin", allow_origin)
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+            self.send_header("Access-Control-Allow-Methods", "GET,POST,OPTIONS")
         self.end_headers()
         if body:
             self.wfile.write(body)
@@ -239,7 +247,9 @@ class EdgeHubHandler(BaseHTTPRequestHandler):
         query = parse_qs(parsed.query)
         path = parsed.path.rstrip("/") or "/"
 
-        if path == "/healthz":
+        if path.startswith("/api/") and not self.authorized():
+            self._error(HTTPStatus.UNAUTHORIZED, "missing or invalid bearer token")
+        elif path == "/healthz":
             self._json({"ok": True, "time": utc_now()})
         elif path == "/api/v1/status":
             self._json(self.store.status())
@@ -272,6 +282,9 @@ class EdgeHubHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802 - stdlib handler API
         parsed = urlparse(self.path)
         path = parsed.path.rstrip("/")
+        if path.startswith("/api/") and not self.authorized():
+            self._error(HTTPStatus.UNAUTHORIZED, "missing or invalid bearer token")
+            return
         data = self._read_json()
         if data is None:
             return
@@ -353,14 +366,16 @@ def validate_command_request(data: dict[str, Any]) -> tuple[dict[str, Any], str 
 class EdgeHubServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, address: tuple[str, int], store: Store):
+    def __init__(self, address: tuple[str, int], store: Store, auth_token: str | None = None, allow_origin: str | None = None):
         self.store = store
+        self.auth_token = auth_token
+        self.allow_origin = allow_origin
         super().__init__(address, EdgeHubHandler)
 
 
-def run(host: str, port: int, db_path: str) -> None:
+def run(host: str, port: int, db_path: str, auth_token: str, allow_origin: str | None = None) -> None:
     store = Store(db_path)
-    server = EdgeHubServer((host, port), store)
+    server = EdgeHubServer((host, port), store, auth_token, allow_origin)
     print(f"AGIS edge hub listening on http://{host}:{port} (db: {db_path})", flush=True)
     try:
         server.serve_forever()
@@ -369,10 +384,14 @@ def run(host: str, port: int, db_path: str) -> None:
 
 
 def main() -> None:
+    if not os.environ.get("EDGE_HUB_TOKEN"):
+        raise SystemExit("EDGE_HUB_TOKEN is required; set a long random bearer token before starting the hub")
     run(
         os.environ.get("EDGE_HUB_HOST", "0.0.0.0"),
         int(os.environ.get("EDGE_HUB_PORT", "8080")),
         os.environ.get("EDGE_HUB_DB", "./agis-edge.db"),
+        os.environ.get("EDGE_HUB_TOKEN", ""),
+        os.environ.get("EDGE_HUB_ALLOW_ORIGIN") or None,
     )
 
 
