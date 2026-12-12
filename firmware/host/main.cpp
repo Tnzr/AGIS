@@ -144,6 +144,14 @@ public:
         const auto header_end = raw.find("\r\n\r\n");
         if (header_end != std::string::npos) {
             response.body = raw.substr(header_end + 4);
+            const std::string headers = raw.substr(0, header_end);
+            const auto length_pos = headers.find("Content-Length:");
+            if (length_pos != std::string::npos) {
+                const auto expected = std::strtoull(headers.c_str() + length_pos + 15, nullptr, 10);
+                if (response.body.size() < expected) {
+                    return {};
+                }
+            }
         }
         return response;
     }
