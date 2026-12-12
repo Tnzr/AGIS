@@ -62,7 +62,26 @@ async function refresh() {
   for (const row of latest.nodes) {
     const p = row.payload;
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td><span class="pill">${p.node_id}</span></td><td>${p.status?.mode || '—'}</td><td>${fmt(p.sensors?.temperature_c)} °C</td><td>${fmt(p.sensors?.humidity_percent)} %</td><td>${fmt(p.sensors?.flow_lpm)} L/min</td><td>${row.received_at}</td>`;
+    const values = [
+      p.node_id,
+      p.status?.mode || '—',
+      `${fmt(p.sensors?.temperature_c)} °C`,
+      `${fmt(p.sensors?.humidity_percent)} %`,
+      `${fmt(p.sensors?.flow_lpm)} L/min`,
+      row.received_at,
+    ];
+    values.forEach((value, index) => {
+      const td = document.createElement('td');
+      if (index === 0) {
+        const pill = document.createElement('span');
+        pill.className = 'pill';
+        pill.textContent = value;
+        td.appendChild(pill);
+      } else {
+        td.textContent = value;
+      }
+      tr.appendChild(td);
+    });
     tbody.appendChild(tr);
   }
 }
