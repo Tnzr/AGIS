@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AGIS Edge Hub</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; background: #07120d; color: #e9f7ef; }
+    body { margin: 0; padding: 24px; }
+    main { max-width: 1100px; margin: auto; }
+    h1 { margin: 0 0 4px; font-size: 28px; }
+    .muted { color: #94b8a4; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 20px; }
+    section, form { background: #0d1f16; border: 1px solid #1f4430; border-radius: 14px; padding: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 8px; border-bottom: 1px solid #1f4430; text-align: left; }
+    input, select, button { background: #07120d; color: #e9f7ef; border: 1px solid #357151; border-radius: 8px; padding: 8px; margin: 4px 4px 4px 0; }
+    button { cursor: pointer; background: #1f6d45; }
+    .pill { border-radius: 999px; padding: 3px 8px; background: #173b29; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>AGIS Edge Hub</h1>
+  <div class="muted">Local greenhouse node telemetry and command dispatch. Hardware validation status is shown only from reported node telemetry.</div>
+  <div class="grid">
+    <section>
+      <h2>Nodes</h2>
+      <table id="nodes"><thead><tr><th>Node</th><th>Mode</th><th>Temp</th><th>Humidity</th><th>Flow</th><th>Received</th></tr></thead><tbody></tbody></table>
+    </section>
+    <form id="command-form">
+      <h2>Queue command</h2>
+      <label>Node ID <input name="node_id" required placeholder="greenhouse-a"></label><br>
+      <label>Mode <select name="mode"><option value="">unchanged</option><option>auto</option><option>manual</option><option>safe_off</option></select></label><br>
+      <label>Target flow L/min <input name="target_flow_lpm" type="number" step="0.01" min="0"></label><br>
+      <label>Manual pump duty <input name="pump_duty" type="number" step="0.01" min="0" max="1"></label><br>
+      <label>Manual fan duty <input name="fan_duty" type="number" step="0.01" min="0" max="1"></label><br>
+      <button>Queue command</button>
+      <pre id="command-result"></pre>
+    </form>
+    <section>
+      <h2>Hub access</h2>
+      <label>Bearer token <input id="hub-token" type="password" autocomplete="off"></label>
+      <button id="save-token" type="button">Save token</button>
+      <div class="muted">Stored only in this browser’s localStorage.</div>
+    </section>
+    <section>
+      <h2>Service</h2>
+      <pre id="status">loading…</pre>
+    </section>
+  </div>
+</main>
+<script>
+async function api(path, options = {}) {
+  const token = localStorage.getItem('agis-edge-token') || '';
+  const headers = Object.assign({}, options.headers || {});
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(path, Object.assign({}, options, { headers }));
+  if (res.status === 204) return null;
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error || res.statusText);
+  return body;
+}
+function fmt(v, digits=2) { return typeof v === 'number' && Number.isFinite(v) ? v.toFixed(digits) : '—'; }
+async function refresh() {
+  const [status, latest] = await Promise.all([api('/api/v1/status'), api('/api/v1/telemetry/latest')]);
+  document.querySelector('#status').textContent = JSON.stringify(status, null, 2);
+  const tbody = document.querySelector('#nodes tbody');
+  tbody.innerHTML = '';
+  for (const row of latest.nodes) {
+    const p = row.payload;
+    const tr = document.createElement('tr');
+    const values = [
+      p.node_id,
+      p.status?.mode || '—',
+      `${fmt(p.sensors?.temperature_c)} °C`,
+      `${fmt(p.sensors?.humidity_percent)} %`,
+      `${fmt(p.sensors?.flow_lpm)} L/min`,
+      row.received_at,
+    ];
+    values.forEach((value, index) => {
+      const td = document.createElement('td');
+      if (index === 0) {
+        const pill = document.createElement('span');
+        pill.className = 'pill';
+        pill.textContent = value;
+        td.appendChild(pill);
+      } else {
+        td.textContent = value;
+      }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  }
+}
+document.querySelector('#hub-token').value = localStorage.getItem('agis-edge-token') || '';
+document.querySelector('#save-token').addEventListener('click', () => {
+  localStorage.setItem('agis-edge-token', document.querySelector('#hub-token').value.trim());
+  refresh().catch(err => document.querySelector('#status').textContent = err.message);
+});
+document.querySelector('#command-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  const body = { node_id: form.get('node_id') };
+  if (form.get('mode')) body.mode = form.get('mode');
+  if (form.get('target_flow_lpm')) body.target_flow_lpm = Number(form.get('target_flow_lpm'));
+  const manual = {};
+  if (form.get('pump_duty')) manual.pump_duty = Number(form.get('pump_duty'));
+  if (form.get('fan_duty')) manual.fan_duty = Number(form.get('fan_duty'));
+  if (Object.keys(manual).length) body.manual = manual;
+  const result = await api('/api/v1/commands', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body) });
+  document.querySelector('#command-result').textContent = JSON.stringify(result, null, 2);
+});
+refresh().catch(err => document.querySelector('#status').textContent = err.message);
+setInterval(() => refresh().catch(() => {}), 5000);
+</script>
+</body>
+</html>

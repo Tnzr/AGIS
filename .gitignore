@@ -1,0 +1,14 @@
+# Local firmware/build artifacts
+firmware/build/
+firmware/build-host/
+firmware/esp32/.pio/
+firmware/arduino-uno/.pio/
+
+# Python artifacts and local edge-hub data
+__pycache__/
+*.py[cod]
+agis-edge.db
+agis-edge.db-*
+
+# Local private configuration
+platformio_override.ini

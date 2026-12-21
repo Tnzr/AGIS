@@ -1,0 +1,16 @@
+{
+  "name": "agis-core",
+  "version": "0.1.0",
+  "description": "Hardware-agnostic AGIS greenhouse control core",
+  "keywords": "agis,greenhouse,control,hal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tnzr/AGIS"
+  },
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "includeDir": "include",
+    "srcDir": "src"
+  }
+}

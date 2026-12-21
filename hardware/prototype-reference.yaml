@@ -1,0 +1,89 @@
+schema: agis.prototype-reference.v1
+status: bench-reference-unvalidated
+verification:
+  software_host_simulation: verified
+  esp32_cross_compilation: verified
+  docker_image_build: verified
+  physical_electronics: unverified
+  greenhouse_field_operation: unverified
+roles:
+  esp32_sensor_actuator_node:
+    hardware_examples:
+      - ESP32 DOIT DEVKIT V1
+    firmware_path: firmware/esp32
+    capabilities:
+      - wifi_telemetry
+      - pwm_actuator_control
+      - pulse_flow_input
+      - environmental_sensor_input
+    constraints:
+      - requires_external_actuator_drivers
+      - not_flash_tested_in_this_change
+  arduino_uno_peripheral_node:
+    hardware_examples:
+      - Arduino Uno
+    firmware_path: firmware/arduino-uno
+    capabilities:
+      - basic_sensor_input
+      - basic_actuator_control
+      - serial_bridge_potential
+    constraints:
+      - limited_memory
+      - no_builtin_networking
+      - cross_compiled_but_not_hardware_verified
+      - reported_ram_use_66_percent_leaving_limited_headroom
+  linux_edge_hub:
+    hardware_examples:
+      - Raspberry Pi 4
+      - Raspberry Pi Zero 2 W
+      - Jetson Nano
+      - repurposed x86 laptop
+      - mini PC
+    software_path: edge-hub
+    capabilities:
+      - telemetry_ingest
+      - sqlite_persistence
+      - command_queue
+      - local_dashboard
+    constraints:
+      - lan_only_until_authentication_tls_hardening
+      - arm_docker_build_unverified
+  optional_vision_worker:
+    hardware_examples:
+      - Jetson Nano
+      - Raspberry Pi 4
+    software_path: future
+    capabilities:
+      - future_computer_vision_observations
+    constraints:
+      - outside_current_iteration
+      - must_not_directly_actuate_without_validation
+esp32_reference_pins:
+  dht_data:
+    gpio: 4
+    direction: input
+    note: low-accuracy bench sensor; calibrate or upgrade for pilots
+  water_flow_pulse:
+    gpio: 18
+    direction: interrupt_input
+    assumed_pulses_per_litre: 450
+    note: calibration required per sensor
+  pump_pwm:
+    gpio: 5
+    direction: output
+    note: driver input only; never direct pump drive
+  fan_pwm:
+    gpio: 14
+    direction: output
+    note: driver input only; never direct fan drive
+  fan_supply_enable:
+    gpio: 27
+    direction: output
+    note: new reference default; legacy GPIO12 is boot-strapping and should be avoided for new wiring
+safety_requirements:
+  - actuator_driver_rated_for_stall_current
+  - inductive_load_flyback_protection
+  - appropriate_fusing_and_wire_gauge
+  - water_electronics_separation
+  - independent_physical_emergency_stop
+  - bench_validation_before_greenhouse_use
